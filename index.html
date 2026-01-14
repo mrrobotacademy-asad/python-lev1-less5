@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr Robot Academy - التحدي الذكي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #00cec9;
+            --correct: #2ed573;
+            --wrong: #ff4757;
+            --warning: #f1c40f;
+            --bg: #0f0c29;
+            --card-bg: rgba(255, 255, 255, 0.08);
+            --radius: 15px;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(circle at center, #1e1b4b, #0f0c29);
+            color: white;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .header { text-align: center; padding: 25px; width: 100%; }
+        
+        .logo-img { 
+            width: 220px; 
+            height: auto; 
+            max-height: 100px;
+            object-fit: contain;
+            border: 3px solid var(--secondary);
+            border-radius: 10px;
+            padding: 5px;
+            background: rgba(255,255,255,0.1);
+            box-shadow: 0 0 20px rgba(0,206,201,0.3);
+        }
+
+        .container {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 25px;
+            padding: 25px;
+            width: 90%;
+            max-width: 800px;
+            margin-bottom: 50px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+
+        .explanation-slider {
+            position: relative;
+            background: rgba(0,0,0,0.3);
+            border-radius: var(--radius);
+            padding: 30px;
+            margin: 20px 0;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-bottom: 5px solid var(--primary);
+            transition: 0.3s;
+        }
+
+        .explanation-card h3 { color: var(--secondary); margin-top: 0; font-size: 1.6rem; }
+        .example-text { color: var(--warning); font-style: italic; margin-top: 10px; font-size: 0.95rem; }
+        
+        .slider-nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .nav-btn {
+            background: var(--primary);
+            border: none;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .nav-btn:disabled { background: #444; cursor: not-allowed; }
+
+        .code-block {
+            background: #1e1e1e;
+            color: #58D68D;
+            padding: 15px;
+            font-family: 'Fira Code', monospace;
+            direction: ltr;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-size: 1.1rem;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .status-bar {
+            display: flex; justify-content: space-between; background: rgba(0,0,0,0.4);
+            padding: 15px; border-radius: var(--radius); margin-bottom: 20px; font-weight: bold;
+        }
+
+        .code-display {
+            background: #000; padding: 25px; border-radius: var(--radius); font-family: 'Fira Code', monospace;
+            direction: ltr; text-align: left; border-left: 5px solid var(--primary); margin-bottom: 20px; font-size: 1.4rem; white-space: pre-wrap;
+        }
+
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .option-btn {
+            background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.1);
+            padding: 18px; color: white; cursor: pointer; border-radius: var(--radius); transition: 0.3s;
+            font-size: 1.1rem; font-family: 'Cairo';
+        }
+        .option-btn:hover { background: var(--primary); transform: scale(1.02); }
+        .option-btn.selected { background: var(--primary); border-color: white; }
+
+        .btn-main {
+            background: linear-gradient(to right, var(--primary), #8e44ad);
+            color: white; border: none; padding: 18px 40px;
+            cursor: pointer; font-weight: 900; border-radius: 50px; font-size: 1.3rem;
+            box-shadow: 0 10px 20px rgba(108, 92, 231, 0.3);
+        }
+
+        .control-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .hidden { display: none !important; }
+        input[type="text"] {
+            width: 80%; padding: 15px; background: rgba(0,0,0,0.3); border: 2px solid var(--primary); color: white; border-radius: var(--radius); text-align: center; font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <img src="logo.png" alt="Mr Robot Logo" class="logo-img" onerror="this.onerror=null; this.src='https://via.placeholder.com/220x80/6c5ce7/ffffff?text=MY+LOGO';">
+    <h1 style="margin:15px 0; font-size: 2.2rem;">Mr Robot Academy</h1><br><h6 style="margin:2px 0; font-size: 1.2rem;">مهندس/ أندرو مجدي -  Phone: 01285529570   </h6>
+</div>
+
+<div class="container">
+    <div id="start-screen">
+        <h2 style="color:var(--warning);">🚀 رحلة تعلم القوائم الذكية (Lists Challenge)</h2>
+        
+        <div class="explanation-slider">
+            <div id="slide-content"></div>
+            <div class="slider-nav">
+                <button class="nav-btn" onclick="moveSlide(-1)" id="prevSlide">السابق</button>
+                <span id="slide-num" style="align-self:center; font-weight:bold;">1 / 40</span>
+                <button class="nav-btn" onclick="moveSlide(1)" id="nextSlide">التالي</button>
+            </div>
+        </div>
+
+        <div style="margin: 30px 0;">
+            <input type="text" id="username" placeholder="اكتب اسمك يا بطل هنا...">
+        </div>
+        
+        <button class="btn-main" onclick="initQuiz()">ابدأ تحدي الـ 30 سؤال 🎯</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+        <div class="status-bar">
+            <div>⏰ <span id="timer-val">00:00</span></div>
+            <div id="progress-text" style="color:var(--secondary)">السؤال 1 / 30</div>
+            <div>⭐ <span id="score-val">0</span></div>
+        </div>
+        
+        <div class="question-zone">
+            <h3 id="q-text" style="font-size: 1.4rem;"></h3>
+            <div class="code-display" id="q-code"></div>
+            
+            <div id="options-container" class="options-grid"></div>
+            
+            <div id="input-container" class="hidden">
+                <input type="text" id="user-code-input" placeholder="اكتب إجابتك هنا...">
+            </div>
+
+            <div id="hint-box" style="margin-top:20px; display:none; color:var(--warning); background:rgba(0,0,0,0.3); padding:10px; border-radius:10px;">
+                💡 تلميحة: <span id="hint-text"></span>
+            </div>
+
+            <div class="control-group">
+                <button class="option-btn" style="background:#555; padding: 10px 20px;" onclick="navigate(-1)" id="prev-btn">⬅️ السابق</button>
+                <button class="option-btn" style="background:var(--warning); color:#000; padding: 10px 20px;" onclick="skipQuestion()">⏭️ تخطي</button>
+                <button class="option-btn" style="background:var(--wrong); padding: 10px 20px;" onclick="revealAnswer()">🔑 إجابة</button>
+                <button class="btn-main" style="flex-grow:1;" onclick="handleStep()">التحقق من الإجابة ✅</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <h1 style="font-size: 4rem;">🏆</h1>
+        <h2 id="congrats-msg">ممتاز!</h2>
+        <p id="final-stats" style="font-size:1.5rem"></p>
+        <button class="btn-main" onclick="location.reload()">جولة جديدة 🔄</button>
+    </div>
+</div>
+
+<script>
+const detailedExplanation = [
+    { title: "إيه هي القائمة (List)؟ 📦", code: "mylist = [10, 12, 'mena']", desc: "القائمة هي مخزن كبير بيشيل كذا حاجة مع بعض، أرقام أو نصوص.", example: "زي شنطة المدرسة فيها كتب وأقلام ومسطرة." },
+    { title: "العد في بايثون 🔢", code: "Index: 0, 1, 2...", desc: "بايثون بيبدأ عد من الصفر مش الواحد. أول حاجة مكانها 0.", example: "لو القائمة [10, 20]، الـ 10 مكانها (Index) صفر." },
+    { title: "العنصر الأول ☝️", code: "mylist[0]", desc: "عشان تجيب أول حاجة في القائمة، بنستخدم رقم 0 بين الأقواس المربعة.", example: "mylist[0] هيطلعلك '10' من الصور." },
+    { title: "العنصر الأخير 🔚", code: "mylist[-1]", desc: "بايثون ذكي، ممكن نعد من الآخر باستخدام السالب. -1 هو آخر واحد.", example: "لو القائمة خلصت بـ 60، يبقى [-1] هي الـ 60." },
+    { title: "تعديل القائمة 🛠️", code: "mylist[2] = 'bavly'", desc: "ممكن نغير أي عنصر بمجرد ما نكتب مكانه (Index) ونساويه بحاجة تانية.", example: "كأنك شلت 'mena' وحطيت 'bavly' مكانها." },
+    { title: "إضافة عنصر جديد ➕", code: "mylist.append(60)", desc: "أمر append بيضيف أي حاجة إنت عايزها في آخر القائمة دايماً.", example: "لو ضفت 60، القائمة هتطول واحد من الآخر." },
+    { title: "عد التكرار 🔄", code: "mylist.count(12)", desc: "الأمر ده بيقولك العنصر ده موجود كام مرة جوه القائمة.", example: "لو رقم 12 مكتوب مرتين، النتيجة هتكون 2." },
+    { title: "البحث عن المكان 📍", code: "mylist.index('mena')", desc: "بيقولك 'mena' ساكنة في أنهي خانة (Index) بالظبط.", example: "لو هي تالت واحدة، هيقولك مكانها رقم 2." },
+    { title: "مسح عنصر 🗑️", code: "mylist.remove(10)", desc: "أمر remove بيمسح القيمة اللي إنت بتحددها من القائمة.", example: "لو القائمة فيها 10، هتتمسح وتختفي." },
+    { title: "تقطيع القائمة (Slicing) 🔪", code: "mylist[1:4]", desc: "بناخد حتة من القائمة، من المكان الأول لحد 'قبل' المكان الأخير.", example: "يعني هياخد 1 و 2 و 3، لكن 4 لأ." },
+    { title: "العد من الخلف 🔙", code: "mylist[-3]", desc: "بنجيب تالت عنصر بس بنعد من اليمين للشمال.", example: "طريقة سريعة لو القائمة طويلة جداً." },
+    { title: "تنسيق النصوص ✂️", code: "name.strip()", desc: "بيمسح أي فراغات (Spaces) زيادة المستخدم كتبها غلط.", example: "لو كتب '  mena  ' بيخليها 'mena' بس." },
+    { title: "تكبير الحروف ⬆️", code: "name.capitalize()", desc: "بيخلي أول حرف في الاسم 'Capital' والباقي صغير.", example: "mena بتتحول لـ Mena." },
+    { title: "قائمة المشرفين 🛡️", code: "admins = ['Gorge', 'Farida']", desc: "دي قائمة بأسماء الناس اللي مسموح لها تتحكم في البرنامج.", example: "زي قائمة الأدمن في جروب الواتساب." },
+    { title: "التحقق من الوجود 👀", code: "if name in admins:", desc: "بنسأل بايثون: هل الاسم ده موجود جوه قائمة المشرفين؟", example: "لو موجود يدخله، لو مش موجود يطلعه بره." },
+    { title: "تحديث اسم 📝", code: "admins[index] = newName", desc: "بنغير اسم قديم باسم جديد في نفس مكانه بالظبط.", example: "تعديل بيانات مستخدم مسجل." },
+    { title: "الحذف من القائمة ❌", code: "admins.remove(name)", desc: "بنطرد الاسم ده من قائمة المشرفين نهائياً.", example: "لو حد مبقاش أدمن بنشيله بـ remove." },
+    { title: "التعامل مع الـ input 🎤", code: "name = input()", desc: "بناخد الاسم من المستخدم ونطبق عليه كل اللي اتعلمناه.", example: "البرنامج بيسألك: اسمك إيه؟" },
+    { title: "تحويل الأرقام 🧙‍♂️", code: "int(input())", desc: "الـ input بيطلع نص، لازم نحوله لـ int عشان بايثون يفهم إنه رقم.", example: "عشان نعرف نستخدمه في العمليات الحسابية." },
+    { title: "تعديل عنصر بالسالب 🛠️", code: "mylist[-3] = 'bavly'", desc: "بايثون بيسمح نعدل حتى لو بنعد من الآخر.", example: "تغيير تالت عنصر من ناحية اليمين." },
+    { title: "علامة الـ # 📝", code: "# mylist.clear()", desc: "دي علامة التعليق (Comment)، بايثون مش بينفذ أي حاجة بعدها.", example: "بنستخدمها عشان نشرح الكود لنفسنا." },
+    { title: "الأقواس المربعة [ ] 🎒", code: "[ ]", desc: "دي العلامة المميزة للـ List، أي حاجة جواها تبقى عنصر في القائمة.", example: "مينفعش نستخدم ( ) أو { } لتعريف القائمة." },
+    { title: "طول القائمة 📏", code: "len(mylist)", desc: "بيعرفك القائمة دي فيها كام حاجة بالظبط.", example: "لو فيها 5 أسماء، النتيجة هتكون 5." },
+    { title: "الفصل بين العناصر 📍", code: " , ", desc: "لازم نحط فاصلة (comma) بين كل عنصر والتاني جوه القائمة.", example: "[10, 20, 30]" },
+    { title: "القوائم المختلطة 🌈", code: "[10, 'mena', True]", desc: "الـ List ممكن تشيل أنواع مختلفة (رقم، نص، بوليان) مع بعض.", example: "مرونة كاملة في التخزين." },
+    { title: "إدراج في مكان محدد 📥", code: "mylist.insert(1, 'hi')", desc: "بيحشر عنصر جديد في المكان اللي إنت بتحدده بالظبط.", example: "لو حطيته في 1، العناصر القديمة هتتشفت لورا." },
+    { title: "أمر المسح الكلي 🧹", code: "mylist.clear()", desc: "بيفضي القائمة خالص ويخليها [] .", example: "زي ما بتمسح كل اللي في الشنطة." },
+    { title: "البحث عن حرف 🔠", code: "print(mylist[0][0])", desc: "ممكن تجيب أول حرف من أول كلمة جوه القائمة!", example: "لو أول كلمة 'Python'، هيطلع حرف 'P'." },
+    { title: "جمع القوائم ➕", code: "list1 + list2", desc: "ممكن نلزق قائمتين في بعض ونعمل قائمة واحدة كبيرة.", example: "دمج فصلين في قائمة واحدة." },
+    { title: "تكرار القائمة 🔄", code: "mylist * 2", desc: "بيكرر كل عناصر القائمة مرتين ورا بعض.", example: "[1, 2] تبقى [1, 2, 1, 2]." },
+    { title: "الترتيب 📊", code: "mylist.sort()", desc: "بيرتب الأرقام من الصغير للكبير، والحروف أبجدياً.", example: "تنظيم تلقائي للبيانات." },
+    { title: "عكس الترتيب 🔃", code: "mylist.reverse()", desc: "بيخلي أول واحد آخر واحد، والآخر أول واحد.", example: "شقلبة القائمة." },
+    { title: "الفرق بين index و count ⚖️", code: "Logic", desc: "index بيقولك 'مكانه فين'، لكن count بيقولك 'موجود كام مرة'.", example: "فرق مهم جداً لازم تركز فيه." },
+    { title: "حذف آخر عنصر 🏃‍♂️", code: "mylist.pop()", desc: "بيمسح آخر حاجة في القائمة ويطلعها لك.", example: "أسرع من remove لو عايز تمسح من الآخر." },
+    { title: "البحث الذكي 🔎", code: "if 'mena' in mylist:", desc: "طريقة سهلة للتأكد من وجود عنصر من غير ما نلف على القائمة كلها.", example: "بتطلع نتيجة True أو False." },
+    { title: "استخدام الـ index في التحديث 🎯", code: "admins[index] = new", desc: "بنعرف المكان الأول بـ index() وبعدين نغيره.", example: "تعديل احترافي بخطوتين." },
+    { title: "النصوص كقوائم 🧵", code: "name[0]", desc: "بايثون بيعامل النص كأنه قائمة من الحروف!", example: "حرف الـ m في 'mena' مكانه 0." },
+    { title: "الآلة الحاسبة والقوائم 🧮", code: "Complex", desc: "ممكن تخزن كل نواتج الحسابات في قائمة واحدة.", example: "قائمة بكل العمليات اللي تمت." },
+    { title: "أنت مبرمج محترف! 🏆", code: "Master", desc: "فهم القوائم هو أهم خطوة في طريقك عشان تبقى مبرمج بايثون شاطر.", example: "مبروك خلصت الشرح!" },
+    { title: "جاهز للتحدي؟ 🎯", code: "Start", desc: "يلا بينا نختبر ذكاءك في الـ 30 سؤال الجايين.", example: "ركز في كل Index!" }
+];
+
+const questions = [
+    { type: 'select', code: "mylist = [10, 12, 'mena']", q: "أول عنصر (10) مكانه (Index) رقم كام؟", options: ["0", "1", "2"], ans: "0", hint: "بايثون بيبدأ عد من الصفر" },
+    { type: 'input', code: "print(mylist[-1])", q: "لو عايزين نجيب آخر عنصر في القائمة، بنستخدم index رقم كام بالسالب؟", ans: "-1", hint: "آخر رقم من ناحية اليمين" },
+    { type: 'select', code: "mylist.append(60)", q: "العنصر 60 هيتضاف فين في القائمة؟", options: ["في الأول", "في الآخر", "في النص"], ans: "في الآخر", hint: "append دايماً بتضيف في النهاية" },
+    { type: 'input', code: "mylist.count(12)", q: "الأمر ده وظيفته إيه؟ (كلمة واحدة بالعامية)", ans: "بيعد", hint: "بيشوف اتكرر كام مرة" },
+    { type: 'select', code: "mylist[1:4]", q: "الأمر ده هيطلع العناصر من رقم كام لحد رقم كام؟", options: ["من 1 لـ 4", "من 1 لـ 3"], ans: "من 1 لـ 3", hint: "دايماً بنقف قبل الرقم التاني بواحد" },
+    { type: 'input', code: "mylist[2] = 'bavly'", q: "العملية دي اسمها إيه؟ (إضافة ولا تعديل؟)", ans: "تعديل", hint: "شيلنا قيمة وحطينا غيرها" },
+    { type: 'select', q: "إيه الأمر اللي بيمسح قيمة معينة إنت بتكتبها؟", options: ["remove", "append", "index"], ans: "remove", hint: "إزالة بالإنجليزية" },
+    { type: 'input', code: "name.strip()", q: "الأمر ده بيمسح إيه من الاسم؟", ans: "الفراغات", hint: "المسافات الزيادة" },
+    { type: 'select', q: "لو القائمة فيها 3 عناصر، أقصى Index موجب فيها هو؟", options: ["1", "2", "3"], ans: "2", hint: "عشان بدأنا من 0" },
+    { type: 'input', code: "if name in admins:", q: "كلمة 'in' بتعمل إيه هنا؟", ans: "بتبحث", hint: "بتدور على الاسم جوه القائمة" },
+    { type: 'select', code: "mylist.insert(3, 'hi')", q: "الفرق بين append و insert إن insert بتسمح بـ؟", options: ["تحديد المكان", "المسح"], ans: "تحديد المكان", hint: "الرقم 3 ده هو المكان" },
+    { type: 'input', q: "إيه الأقواس اللي بنستخدمها في الـ List؟", ans: "[]", hint: "أقواس مربعة" },
+    { type: 'select', q: "هل ينفع الـ List تشيل أرقام ونصوص مع بعض؟", options: ["أيوة", "لأ"], ans: "أيوة", hint: "الـ List مرنة جداً" },
+    { type: 'input', code: "name.capitalize()", q: "لو الاسم 'mena' هيتحول لـ؟", ans: "Mena", hint: "أول حرف كابيتال" },
+    { type: 'select', q: "أمر index() بيرجع لنا إيه؟", options: ["رقم الخانة", "عدد العناصر"], ans: "رقم الخانة", hint: "العنوان أو المكان" },
+    { type: 'input', code: "mylist[-2]", q: "بنجيب العنصر الكام من الآخر؟", ans: "التاني", hint: "رقم 2 من اليمين" },
+    { type: 'select', code: "admins.remove(name)", q: "لو الاسم مش موجود في القائمة، هل البرنامج هيطلع Error؟", options: ["أيوة", "لأ"], ans: "أيوة", hint: "لازم يكون موجود عشان يتمسح" },
+    { type: 'input', q: "أمر مسح القائمة بالكامل هو؟", ans: "clear", hint: "تنظيف" },
+    { type: 'select', q: "بايثون بيبدأ عد من الصفر، هل ده صح؟", options: ["صح", "غلط"], ans: "صح", hint: "أول خانة هي 0" },
+    { type: 'input', q: "أمر معرفة طول القائمة (عدد عناصرها) هو؟", ans: "len", hint: "اختصار length" },
+    { type: 'select', code: "mylist = [5, 10, 15]", q: "قيمة mylist[1] هي؟", options: ["5", "10", "15"], ans: "10", hint: "تاني عنصر" },
+    { type: 'input', q: "عشان نحول الـ input لرقم بنستخدم كلمة؟", ans: "int", hint: "3 حروف" },
+    { type: 'select', q: "علامة الـ # بتخلي بايثون ينفذ السطر؟", options: ["أيوة", "لأ ده تعليق"], ans: "لأ ده تعليق", hint: "Comment" },
+    { type: 'input', q: "لو جمعنا قائمتين بـ + ، النتيجة بتكون قائمة؟", ans: "واحدة", hint: "بيندمجوا مع بعض" },
+    { type: 'select', code: "mylist[0:2]", q: "هياخد كام عنصر؟", options: ["1", "2", "3"], ans: "2", hint: "0 و 1" },
+    { type: 'input', q: "أمر ترتيب القائمة هو؟", ans: "sort", hint: "ترتيب بالإنجليزية" },
+    { type: 'select', q: "هل 'Mena' هي نفسها 'mena' في بايثون؟", options: ["أيوة", "لأ"], ans: "لأ", hint: "بايثون حساس للحروف" },
+    { type: 'input', q: "أمر عكس القائمة هو؟", ans: "reverse", hint: "عكس بالإنجليزية" },
+    { type: 'select', q: "لو القائمة فاضية، طولها (len) هيكون؟", options: ["0", "1", "-1"], ans: "0", hint: "مفيهاش حاجة" },
+    { type: 'input', q: "إيه اسم موضوع درس النهاردة؟", ans: "list", hint: "القوائم" }
+];
+
+    let currentSlide = 0;
+    let currentQ = 0, score = 0, seconds = 0, timer;
+
+    function showSlide() {
+        const item = detailedExplanation[currentSlide];
+        document.getElementById('slide-content').innerHTML = `
+            <div class="explanation-card">
+                <h3>${item.title}</h3>
+                <div class="code-block">${item.code}</div>
+                <p>${item.desc}</p>
+                <p class="example-text">💡 مثال: ${item.example}</p>
+            </div>
+        `;
+        document.getElementById('slide-num').innerText = `${currentSlide + 1} / ${detailedExplanation.length}`;
+        document.getElementById('prevSlide').disabled = currentSlide === 0;
+        document.getElementById('nextSlide').disabled = currentSlide === detailedExplanation.length - 1;
+    }
+
+    function moveSlide(dir) {
+        currentSlide += dir;
+        showSlide();
+    }
+
+    window.onload = showSlide;
+
+    function initQuiz() {
+        if(!document.getElementById('username').value.trim()) return alert("اكتب اسمك يا بطل أولاً!");
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        loadQuestion();
+        timer = setInterval(() => {
+            seconds++;
+            let m = Math.floor(seconds/60), s = seconds%60;
+            document.getElementById('timer-val').innerText = `${m}:${s < 10 ? '0'+s : s}`;
+        }, 1000);
+    }
+
+    function loadQuestion() {
+        const q = questions[currentQ];
+        document.getElementById('progress-text').innerText = `السؤال ${currentQ + 1} / ${questions.length}`;
+        document.getElementById('q-text').innerText = q.q;
+        document.getElementById('q-code').innerText = q.code || "";
+        document.getElementById('q-code').style.display = q.code ? 'block' : 'none';
+        document.getElementById('hint-box').style.display = 'none';
+        
+        if(q.type === 'select') {
+            document.getElementById('options-container').classList.remove('hidden');
+            document.getElementById('input-container').classList.add('hidden');
+            document.getElementById('options-container').innerHTML = '';
+            q.options.forEach(opt => {
+                const b = document.createElement('button');
+                b.className = 'option-btn' + (q.userAns === opt ? ' selected' : '');
+                b.innerText = opt;
+                b.onclick = () => {
+                    document.querySelectorAll('.option-btn').forEach(x => x.classList.remove('selected'));
+                    b.classList.add('selected');
+                    q.userAns = opt;
+                };
+                document.getElementById('options-container').appendChild(b);
+            });
+        } else {
+            document.getElementById('options-container').classList.add('hidden');
+            document.getElementById('input-container').classList.remove('hidden');
+            document.getElementById('user-code-input').value = q.userAns || '';
+        }
+    }
+
+    function handleStep() {
+        const q = questions[currentQ];
+        const val = q.type === 'select' ? q.userAns : document.getElementById('user-code-input').value.trim();
+        if(!val) return alert("جاوب أولاً يا بطل!");
+
+        if(val.toString().toLowerCase() === q.ans.toLowerCase()) {
+            if(!q.done) { score += 10; q.done = true; document.getElementById('score-val').innerText = score; }
+            if(currentQ < questions.length - 1) { currentQ++; loadQuestion(); } else { finishQuiz(); }
+        } else {
+            document.getElementById('hint-box').style.display = 'block';
+            document.getElementById('hint-text').innerText = q.hint;
+        }
+    }
+
+    function navigate(dir) {
+        if(currentQ + dir >= 0 && currentQ + dir < questions.length) {
+            currentQ += dir;
+            loadQuestion();
+        }
+    }
+
+    function skipQuestion() {
+        if(currentQ < questions.length - 1) {
+            currentQ++;
+            loadQuestion();
+        } else {
+            finishQuiz();
+        }
+    }
+
+    function revealAnswer() {
+        if(confirm("سيتم خصم 10 نقاط لإظهار الحل، هل أنت موافق؟")) {
+            score -= 10;
+            document.getElementById('score-val').innerText = score;
+            alert("الإجابة الصحيحة هي: " + questions[currentQ].ans);
+        }
+    }
+
+    function finishQuiz() {
+        clearInterval(timer);
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        document.getElementById('congrats-msg').innerText = `عمل رائع يا ${document.getElementById('username').value}! 👑`;
+        document.getElementById('final-stats').innerText = `لقد جمعت ${score} نقطة في زمن ${Math.floor(seconds/60)} دقيقة`;
+    }
+</script>
+</body>
+</html>
